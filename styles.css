@@ -283,6 +283,11 @@ body {
   margin-top: 10px;
   display: flex;
   justify-content: center;
+  pointer-events: none;
+}
+
+.envelope-card .envelope-wrapper .envelope {
+  pointer-events: auto;
 }
 
 .envelope {
@@ -301,6 +306,7 @@ body {
   border-radius: 18px 18px 0 0;
   clip-path: polygon(0 0, 100% 0, 50% 70%);
   box-shadow: 0 10px 18px rgba(255, 75, 145, 0.28);
+  pointer-events: none;
 }
 
 .envelope-body {
@@ -316,6 +322,7 @@ body {
   justify-content: center;
   text-align: center;
   padding: 18px 18px 16px;
+  pointer-events: none;
 }
 
 .envelope-heart {
@@ -341,10 +348,15 @@ body {
   box-shadow: 0 16px 32px rgba(255, 75, 145, 0.35);
 }
 
+.envelope {
+  cursor: pointer;
+}
+
 .envelope.envelope-locked {
   opacity: 0.65;
   cursor: default;
   box-shadow: none;
+  pointer-events: auto;
 }
 
 .envelope.envelope-locked:hover {

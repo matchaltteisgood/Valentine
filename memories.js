@@ -3,8 +3,11 @@ function getUpcomingDate(month, day) {
   const currentYear = now.getFullYear();
   let target = new Date(currentYear, month - 1, day, 0, 0, 0);
 
-  // If the date has already passed this year, use next year
-  if (target.getTime() < now.getTime()) {
+  // Check if today is the target date (same month and day)
+  const isToday = now.getMonth() === month - 1 && now.getDate() === day;
+  
+  // If the date has already passed this year (and it's not today), use next year
+  if (!isToday && target.getTime() < now.getTime()) {
     target = new Date(currentYear + 1, month - 1, day, 0, 0, 0);
   }
 
@@ -71,6 +74,8 @@ function initCountdown(timerElement, targetDate, onFinish) {
   timerElement.appendChild(minsBox.box);
   timerElement.appendChild(secsBox.box);
 
+  let intervalId; // Declare before use
+  
   const update = () => {
     const { days, hours, minutes, seconds, finished } = formatTimeDiff(targetDate);
     daysBox.value.textContent = days;
@@ -78,17 +83,26 @@ function initCountdown(timerElement, targetDate, onFinish) {
     minsBox.value.textContent = minutes;
     secsBox.value.textContent = seconds;
 
-    if (finished) {
+    if (finished || (days === "00" && hours === "00" && minutes === "00" && seconds === "00")) {
       timerElement.classList.add("timer-finished");
-      clearInterval(intervalId);
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
       if (typeof onFinish === "function") {
         onFinish();
+      }
+      // Also unlock envelope if it exists
+      const envelope = document.getElementById("envelope-feb14");
+      if (envelope) {
+        envelope.classList.remove("envelope-locked");
+        envelope.style.cursor = "pointer";
+        envelope.style.opacity = "1";
       }
     }
   };
 
   update();
-  const intervalId = setInterval(update, 1000);
+  intervalId = setInterval(update, 1000);
 }
 
 function renderEntries(containerId, entries, dayKey) {
@@ -153,12 +167,38 @@ function renderEntries(containerId, entries, dayKey) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const feb14Target = getUpcomingDate(2, 14);
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth(); // 0-indexed (0 = Jan, 1 = Feb)
+  const currentDate = now.getDate();
+  
+  const isValentinesDay = currentMonth === 1 && currentDate === 14; // February is month 1 (0-indexed)
+  
+  // Check if we're on or past Feb 14 of current year (2026 or later)
+  const valentinesThisYear = new Date(currentYear, 1, 14); // Feb 14 of current year
+  const isPastValentines = now.getTime() >= valentinesThisYear.getTime();
+  
+  // Force unlock if year is 2026 or later and we're in February
+  const forceUnlock = currentYear >= 2026 && currentMonth === 1 && currentDate >= 14;
+  
+  // If it's Valentine's Day, set target to now (or slightly in the past) so countdown finishes immediately
+  const feb14Target = (isValentinesDay || forceUnlock) ? new Date(now.getTime() - 1000) : getUpcomingDate(2, 14);
 
   const cfg = window.entriesConfig || entriesConfig || {};
   const envelopeFeb14 = document.getElementById("envelope-feb14");
 
-  let feb14Unlocked = false;
+  // Unlock if it's Valentine's Day OR if we're past Feb 14 of current year OR force unlock
+  let feb14Unlocked = isValentinesDay || isPastValentines || forceUnlock;
+
+  // If it's Valentine's Day or past, unlock the envelope immediately
+  if ((isValentinesDay || isPastValentines || forceUnlock) && envelopeFeb14) {
+    envelopeFeb14.classList.remove("envelope-locked");
+    envelopeFeb14.style.cursor = "pointer";
+    envelopeFeb14.style.opacity = "1";
+    envelopeFeb14.style.pointerEvents = "auto";
+    feb14Unlocked = true;
+    console.log("Envelope unlocked! Date check:", { isValentinesDay, isPastValentines, forceUnlock, currentYear, currentMonth: currentMonth + 1, currentDate });
+  }
 
   document
     .querySelectorAll('.timer[data-target="feb14"]')
@@ -173,31 +213,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Valentine envelope leading to its letter
   if (envelopeFeb14 && (cfg.feb14 || []).length > 0) {
-    envelopeFeb14.classList.add("envelope-locked");
-    envelopeFeb14.addEventListener("click", () => {
+    // Only lock if it's not Valentine's Day yet AND we're not past Feb 14 AND not force unlocked
+    if (!isValentinesDay && !isPastValentines && !forceUnlock) {
+      envelopeFeb14.classList.add("envelope-locked");
+    } else {
+      // Make absolutely sure it's unlocked on Valentine's Day or after
+      envelopeFeb14.classList.remove("envelope-locked");
+      envelopeFeb14.style.cursor = "pointer";
+      envelopeFeb14.style.opacity = "1";
+      envelopeFeb14.style.pointerEvents = "auto";
+      feb14Unlocked = true;
+    }
+    
+    // Make sure envelope is always clickable (remove any pointer-events restrictions)
+    envelopeFeb14.style.pointerEvents = "auto";
+    envelopeFeb14.style.cursor = "pointer";
+    
+    // Function to handle envelope click
+    const handleEnvelopeClick = (e) => {
+      console.log("Envelope clicked! Unlocked:", feb14Unlocked, "Date check:", { isValentinesDay, isPastValentines, forceUnlock });
+      
+      // If unlocked (Valentine's Day or after), navigate to letter
+      if (feb14Unlocked || isValentinesDay || isPastValentines || forceUnlock) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const entryIndex = 0;
+        try {
+          if (window && window.localStorage) {
+            window.localStorage.setItem(
+              "currentLetter",
+              JSON.stringify({ day: "feb14", index: entryIndex, entry: cfg.feb14[entryIndex] })
+            );
+          }
+        } catch (err) {
+          console.error("Storage error:", err);
+        }
+        const params = new URLSearchParams({
+          day: "feb14",
+          index: String(entryIndex),
+        });
+        window.location.href = `letter.html?${params.toString()}`;
+        return;
+      }
+      
+      // If locked, shake it
       if (!feb14Unlocked) {
         envelopeFeb14.classList.add("envelope-shake");
         setTimeout(() => envelopeFeb14.classList.remove("envelope-shake"), 500);
-        return;
       }
-
-      const entryIndex = 0;
-      try {
-        if (window && window.localStorage) {
-          window.localStorage.setItem(
-            "currentLetter",
-            JSON.stringify({ day: "feb14", index: entryIndex, entry: cfg.feb14[entryIndex] })
-          );
-        }
-      } catch (e) {
-        // ignore storage issues
-      }
-      const params = new URLSearchParams({
-        day: "feb14",
-        index: String(entryIndex),
-      });
-      window.location.href = `letter.html?${params.toString()}`;
-    });
+    };
+    
+    envelopeFeb14.addEventListener("click", handleEnvelopeClick);
+    envelopeFeb14.addEventListener("touchend", handleEnvelopeClick); // For mobile
+    
+    // Also add click handler to the wrapper as backup
+    const envelopeWrapper = envelopeFeb14.closest(".envelope-wrapper");
+    if (envelopeWrapper) {
+      envelopeWrapper.style.pointerEvents = "none"; // Let clicks pass through to envelope
+    }
   }
 });
 
