@@ -1,0 +1,12 @@
+{
+  "name": "valentine-web-app",
+  "version": "1.0.0",
+  "description": "A tiny, cute Valentine & monthsary web app made just for her.",
+  "scripts": {
+    "start": "npx serve .",
+    "serve": "npx serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.5"
+  }
+}

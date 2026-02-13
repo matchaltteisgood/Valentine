@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A little letter for you</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="floating-hearts" aria-hidden="true">
+      <span>♥</span>
+      <span>♥</span>
+      <span>♥</span>
+      <span>♥</span>
+      <span>♥</span>
+    </div>
+
+    <main class="page-wrapper letter-wrapper">
+      <article class="letter-card is-wrapped" id="letter-card">
+        <div class="letter-image-wrap" id="letter-image-wrap">
+          <!-- image injected by JS -->
+        </div>
+        <div class="letter-cover" id="letter-cover">
+          <p class="letter-cover-label">A little surprise inside</p>
+          <p class="letter-cover-text">Tap to unwrap your letter 💌</p>
+        </div>
+        <div class="letter-content" id="letter-content">
+          <p class="letter-tag" id="letter-tag">For you, from me</p>
+          <h1 class="letter-title" id="letter-title">A tiny love note</h1>
+          <p class="letter-text" id="letter-text">
+            Loading something special…
+          </p>
+        </div>
+      </article>
+
+      <div class="back-link-wrap">
+        <a class="back-link" href="memories.html">← Back to the countdown & memories</a>
+      </div>
+    </main>
+
+    <div id="flowerBurst" class="flower-burst" aria-hidden="true">
+      <div class="flower-burst-inner">
+        <span class="flower-emoji main">💐</span>
+        <span class="flower-emoji petal petal-1">🌸</span>
+        <span class="flower-emoji petal petal-2">🌼</span>
+        <span class="flower-emoji petal petal-3">🌷</span>
+        <span class="flower-emoji petal petal-4">🌺</span>
+        <span class="flower-emoji petal petal-5">🌻</span>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="letter.js"></script>
+  </body>
+</html>
+
